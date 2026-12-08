@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Show da Recuperação</title>
+<meta name="claude:search" content="Jogo de perguntas no estilo show de TV para treinar para a recuperação do 7º ano em Português, História e Matemática. Cada fase tem um resumo, dez perguntas de múltipla escolha com ajudas, duas perguntas abertas e explicação após cada erro. No fim há um placar por matéria.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@600;800&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: animado, de auditório, mas claro para estudar
+   IDEA: palco de show de perguntas com escada de prêmios
+   PICTURE: o próprio palco: pergunta grande, 4 botões, escada de pontos
+   COLOUR: roxo-noite de estúdio, dourado de holofote, azul-ciano de botão
+   TYPE: Baloo 2 nos títulos, Nunito no texto */
+:root{color-scheme:light dark;--bg:light-dark(#f4efff,#140c2e);--card:light-dark(#fff,#21164a);--ink:light-dark(#1d1440,#f3efff);--mut:light-dark(#5d5388,#b8aee6);--gold:#ffb800;--cy:light-dark(#1663d6,#4fb3ff);--ok:#1a9e55;--bad:#d8343f;--line:light-dark(#ddd3fb,#3a2c72)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:'Baloo 2',system-ui,sans-serif;line-height:1.05;text-wrap:balance;margin:0 0 .4em}
+button{font:inherit;cursor:pointer;min-height:44px;border-radius:14px;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:10px 16px}
+button:focus-visible,textarea:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+.go{background:var(--gold);color:#1d1440;border-color:var(--gold);font-weight:700}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+.top{background:linear-gradient(180deg,#2a1670,#140c2e);color:#fff;padding:18px max(5vw,16px);display:flex;flex-wrap:wrap;gap:10px 20px;align-items:center;justify-content:space-between}
+.top h1{font-size:30px;margin:0}.top h1 b{color:var(--gold)}
+.hud{display:flex;gap:14px;flex-wrap:wrap;font-weight:700}.hud span{background:#ffffff1f;border-radius:99px;padding:4px 14px}
+main{max-width:1000px;margin:0 auto;padding:24px max(4vw,14px) 60px}
+.card{background:var(--card);border:2px solid var(--line);border-radius:22px;padding:clamp(18px,3vw,32px)}
+.muted{color:var(--mut)}
+.phases{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px;margin-top:18px}
+.ph{text-align:left;padding:18px;border-radius:20px}.ph h3{font-size:24px}.ph small{display:block;color:var(--mut)}
+.ph.done{border-color:var(--ok)}
+.stage{display:grid;grid-template-columns:minmax(0,1fr) 190px;gap:18px}
+@media(max-width:700px){.stage{grid-template-columns:1fr}.ladder{display:none}}
+.q{font-size:clamp(21px,3vw,28px);font-family:'Baloo 2',sans-serif;line-height:1.2;margin:8px 0 18px}
+.ops{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px}
+.op{text-align:left;font-weight:700;border-color:var(--cy)}.op b{color:var(--gold);margin-right:8px}
+.op.right{background:var(--ok);border-color:var(--ok);color:#fff}.op.wrong{background:var(--bad);border-color:var(--bad);color:#fff}
+.op.gone{visibility:hidden}
+.helps{display:flex;gap:10px;flex-wrap:wrap;margin-top:16px}
+.fb{margin-top:16px;padding:14px 16px;border-radius:14px;border-left:6px solid var(--ok);background:light-dark(#e9f8ef,#123323)}
+.fb.no{border-color:var(--bad);background:light-dark(#fdecee,#3a1620)}
+.ladder{list-style:none;margin:0;padding:12px;border-radius:18px;background:#1d1440;color:#cfc6f5;font-weight:700;display:flex;flex-direction:column-reverse;gap:2px}
+.ladder li{padding:3px 10px;border-radius:8px;display:flex;justify-content:space-between}.ladder li.now{background:var(--gold);color:#1d1440}.ladder li.ok{color:#7ee2a4}.ladder li.x{color:#ff8b93}
+.sum ul{padding-left:20px}.sum li{margin:6px 0}
+textarea{width:100%;min-height:110px;font:16px/1.5 Nunito,sans-serif;border-radius:14px;border:2px solid var(--line);padding:12px;background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.bars .b{margin:10px 0}.bars .t{height:16px;border-radius:99px;background:var(--line);overflow:hidden}.bars .t i{display:block;height:100%;background:var(--gold)}
+table{width:100%;border-collapse:collapse;font-size:15px}td,th{padding:8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+</style>
+<header class="top"><h1>Show da <b>Recuperação</b></h1><div class="hud"><span id="hName">Manu</span><span id="hPts">0 pts</span></div></header>
+<main id="app"></main>
+<script>
+{
+const D={
+pt:{nome:'Língua Portuguesa',dia:'Quinta, 10/12',
+resumo:['<b>Termos essenciais:</b> sujeito (de quem se fala) e predicado (o que se diz do sujeito).','<b>Tipos de sujeito:</b> simples (1 núcleo), composto (2+ núcleos), oculto/desinencial (descobre pela terminação do verbo), indeterminado (verbo na 3ª do plural sem referência, ou verbo + se), oração sem sujeito (verbos haver = existir, fazer/estar indicando tempo, fenômenos da natureza).','<b>Predicados:</b> verbal (núcleo é verbo de ação), nominal (verbo de ligação + predicativo: ser, estar, parecer, ficar, continuar), verbo-nominal (ação + característica do sujeito).','<b>Adjunto adverbial:</b> indica circunstância: tempo, lugar, modo, intensidade, causa, negação…','<b>Sequências discursivas:</b> narrativa (fatos no tempo), descritiva (características), argumentativa (defende opinião), expositiva (explica), injuntiva (dá instruções).','<b>Figuras:</b> metáfora (comparação sem “como”), comparação (com “como”), hipérbole (exagero), personificação (ações humanas a seres não humanos), antítese (ideias opostas), onomatopeia (imita sons), eufemismo (suaviza).'],
+qs:[
+['Em “Os alunos e a professora chegaram cedo”, o sujeito é:',['simples','composto','oculto','indeterminado'],1,'Há dois núcleos (alunos, professora), então o sujeito é composto.'],
+['Em “Estudamos muito ontem”, o sujeito é:',['oculto (nós)','inexistente','indeterminado','simples'],0,'A terminação “-mos” mostra que o sujeito é “nós”, que não aparece escrito: sujeito oculto.'],
+['Qual frase é uma oração sem sujeito?',['Ela fez o bolo.','Choveu muito ontem.','Roubaram minha bicicleta.','Pedro saiu.'],1,'Fenômenos da natureza (chover) não têm sujeito.'],
+['Em “Roubaram minha bicicleta”, o sujeito é:',['oculto','simples','indeterminado','composto'],2,'Verbo na 3ª pessoa do plural sem dizer quem fez: sujeito indeterminado.'],
+['Em “A menina está cansada”, o predicado é:',['verbal','nominal','verbo-nominal','adverbial'],1,'“Está” é verbo de ligação e “cansada” é predicativo: predicado nominal.'],
+['Em “O time jogou bem”, o predicado é:',['nominal','verbal','verbo-nominal','sem predicado'],1,'“Jogou” é verbo de ação e é o núcleo: predicado verbal.'],
+['Em “Ana chegou feliz”, o predicado é:',['verbal','nominal','verbo-nominal','oculto'],2,'Há ação (chegou) e característica de Ana (feliz): verbo-nominal.'],
+['Em “Amanhã iremos à praia”, “amanhã” é adjunto adverbial de:',['lugar','modo','tempo','intensidade'],2,'“Amanhã” indica quando: tempo.'],
+['“Misture a farinha, depois acrescente os ovos.” A sequência predominante é:',['narrativa','injuntiva','descritiva','argumentativa'],1,'Verbos no imperativo dando instruções: injuntiva.'],
+['“Já te falei isso um milhão de vezes!” A figura de linguagem é:',['metáfora','antítese','hipérbole','eufemismo'],2,'Exagero proposital: hipérbole.']],
+abertas:[['Classifique o sujeito e o predicado de: “Os meninos pareciam assustados.”','Sujeito simples (núcleo: meninos). Predicado nominal: “pareciam” é verbo de ligação e “assustados” é predicativo do sujeito.'],['Escreva uma frase com personificação e outra com metáfora.','Exemplos: Personificação: “O vento sussurrava na janela.” Metáfora: “Minha mãe é um anjo.” (sem a palavra “como”).']]},
+hi:{nome:'História',dia:'Quinta, 10/12',
+resumo:['<b>Tráfico transatlântico:</b> milhões de africanos escravizados foram trazidos à força para o Brasil, principalmente para os engenhos de açúcar. Viagem nos navios negreiros, com muitas mortes.','<b>Brasil holandês (1630–1654):</b> a Companhia das Índias Ocidentais invadiu Pernambuco para controlar o açúcar.','<b>Maurício de Nassau (1637–1644):</b> governou com tolerância religiosa, crédito aos senhores de engenho, urbanização do Recife, trouxe artistas e cientistas.','<b>Expulsão:</b> Insurreição Pernambucana; holandeses saem em 1654 e levam a produção de açúcar para as Antilhas.','<b>Guerra dos Mascates (1710–1711):</b> senhores de engenho de Olinda (endividados) contra comerciantes portugueses do Recife (“mascates”) quando Recife virou vila.','<b>Resistência negra:</b> fugas, revoltas, preservação da cultura e quilombos. O maior foi Palmares (Serra da Barriga, Alagoas), com Ganga Zumba e Zumbi (morto em 20/11/1695 → Dia da Consciência Negra).','<b>Vida urbana colonial:</b> cidades com comerciantes, artesãos, escravizados de ganho (trabalhavam nas ruas e entregavam parte do ganho ao senhor).'],
+qs:[
+['Por que os holandeses invadiram Pernambuco no século XVII?',['Para buscar ouro','Para controlar a produção e o comércio do açúcar','Para catequizar indígenas','Para fundar Salvador'],1,'Pernambuco era a maior região produtora de açúcar; os holandeses queriam esse lucro.'],
+['Qual empresa organizou a ocupação holandesa?',['Companhia de Jesus','Companhia das Índias Ocidentais','Companhia Geral do Comércio do Brasil','Companhia das Índias Orientais'],1,'A Companhia das Índias Ocidentais (WIC) organizou a invasão.'],
+['Uma marca do governo de Maurício de Nassau foi:',['Proibir todas as religiões','Tolerância religiosa e melhorias no Recife','Fim da escravidão','Mudar a capital para o Rio'],1,'Nassau permitiu cultos diferentes e urbanizou o Recife (pontes, palácios, jardins).'],
+['Depois de expulsos em 1654, os holandeses:',['Voltaram à Holanda e pararam de produzir açúcar','Passaram a produzir açúcar nas Antilhas, concorrendo com o Brasil','Foram para Minas Gerais','Fundaram Palmares'],1,'Levaram técnicas para as Antilhas, e o açúcar brasileiro perdeu mercado.'],
+['A Guerra dos Mascates (1710–1711) opôs:',['Indígenas e jesuítas','Senhores de engenho de Olinda e comerciantes do Recife','Portugueses e holandeses','Bandeirantes e emboabas'],1,'Olinda (senhores endividados) contra Recife (comerciantes portugueses, chamados de mascates).'],
+['O estopim da Guerra dos Mascates foi:',['A chegada de Nassau','Recife ser elevado à categoria de vila','A descoberta de ouro','O fim do tráfico'],1,'Com autonomia, Recife deixava de depender de Olinda, o que revoltou os olindenses.'],
+['O tráfico transatlântico consistia em:',['Trazer imigrantes europeus livres','Trazer africanos escravizados à força para a América','Levar indígenas para a Europa','Vender açúcar para a África'],1,'Africanos eram capturados, vendidos e transportados à força em navios negreiros.'],
+['O que eram os quilombos?',['Vilas de comerciantes','Comunidades formadas por pessoas escravizadas que fugiam','Fortes holandeses','Igrejas jesuítas'],1,'Comunidades de resistência onde se vivia em liberdade.'],
+['O maior e mais famoso quilombo foi:',['Palmares','Olinda','Mocambo do Recife','Canudos'],0,'Palmares, na Serra da Barriga (atual Alagoas), resistiu por quase um século.'],
+['O Dia da Consciência Negra (20 de novembro) lembra:',['Maurício de Nassau','A morte de Zumbi dos Palmares','A Lei Áurea','A Guerra dos Mascates'],1,'Zumbi foi morto em 20/11/1695.']],
+abertas:[['Cite duas formas de resistência das pessoas escravizadas.','Fugas e formação de quilombos; revoltas; preservação da cultura africana (religião, música, capoeira); sabotagem do trabalho; compra da alforria.'],['Explique em poucas linhas o que foi a Guerra dos Mascates.','Conflito em Pernambuco (1710–1711) entre senhores de engenho de Olinda, endividados, e comerciantes portugueses do Recife (os “mascates”), quando Recife se tornou vila independente de Olinda.']]},
+ma:{nome:'Matemática',dia:'Sexta, 11/12',
+resumo:['<b>Razão:</b> divisão entre dois números, a/b. Ex.: 3 meninos para 5 meninas = 3/5.','<b>Proporção:</b> igualdade de duas razões, a/b = c/d. Propriedade: a·d = b·c (multiplica em cruz).','<b>Porcentagem:</b> x% = x/100. 10% = dividir por 10; 50% = metade; 25% = um quarto.','<b>Aumento/desconto:</b> desconto de 20% → paga 80%; aumento de 10% → paga 110%.','<b>Regra de três simples:</b> monte a tabela, veja se é diretamente proporcional (as duas sobem) ou inversamente (uma sobe, a outra desce). Direta: multiplica em cruz. Inversa: multiplica em linha.'],
+qs:[
+['Numa sala há 12 meninos e 18 meninas. A razão meninos/meninas, simplificada, é:',['2/3','3/2','12/30','1/2'],0,'12/18, dividindo por 6, dá 2/3.'],
+['Em x/4 = 15/20, o valor de x é:',['2','3','5','6'],1,'20x = 4·15 = 60 → x = 3.'],
+['Quanto é 25% de 80?',['15','20','25','40'],1,'25% é um quarto: 80 ÷ 4 = 20.'],
+['Uma camiseta de R$ 50 tem 20% de desconto. Quanto custa?',['R$ 30','R$ 40','R$ 45','R$ 10'],1,'20% de 50 = 10. 50 − 10 = 40.'],
+['Um salário de R$ 1.000 teve aumento de 10%. Novo salário:',['R$ 1.010','R$ 1.100','R$ 1.200','R$ 1.001'],1,'10% de 1.000 = 100 → 1.100.'],
+['3 cadernos custam R$ 24. Quanto custam 5?',['R$ 30','R$ 40','R$ 36','R$ 45'],1,'Cada um custa 8 (24 ÷ 3). 5 × 8 = 40. Direta.'],
+['4 pedreiros fazem um muro em 6 dias. Em quantos dias 8 pedreiros fazem?',['12','3','4','2'],1,'Inversa: mais pedreiros, menos dias. 4·6 = 8·x → x = 3.'],
+['Um carro a 60 km/h faz uma viagem em 4 h. A 80 km/h, leva:',['3 h','5 h','5,3 h','2 h'],0,'Inversa: 60·4 = 80·x → 240 = 80x → x = 3.'],
+['Numa prova de 40 questões, Manu acertou 30. Qual a porcentagem de acertos?',['30%','70%','75%','80%'],2,'30/40 = 3/4 = 0,75 = 75%.'],
+['Num mapa, 1 cm representa 5 km. 7 cm representam:',['12 km','35 km','30 km','40 km'],1,'Direta: 7 × 5 = 35 km.']],
+abertas:[['Uma receita usa 2 xícaras de farinha para 3 bolos. Quantas xícaras para 12 bolos? Mostre a conta.','2 — 3 / x — 12 (direta). 3x = 24 → x = 8 xícaras.'],['Uma TV custa R$ 1.200 e está com 15% de desconto. Qual o preço final?','15% de 1.200 = 0,15 × 1.200 = 180. 1.200 − 180 = R$ 1.020.']]}};
+const LET='ABCD',PTS=[100,200,300,500,1000,2000,3000,5000,7500,10000],K='showrec-manu-v1',app=document.getElementById('app');
+let S;try{S=JSON.parse(localStorage.getItem(K))}catch(e){}
+S=S||{pts:0,res:{}};
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}document.getElementById('hPts').textContent=S.pts.toLocaleString('pt-BR')+' pts'};
+let cur=null;
+// Cole aqui a URL do Apps Script (termina em /exec). Vazio = não envia.
+const PLANILHA='';
+const log=(tipo,q,resp,ok)=>{if(!PLANILHA)return;try{fetch(PLANILHA,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({materia:D[cur.k].nome,tipo,pergunta:q,resposta:resp,acertou:ok,pontos:cur.pts})}).catch(()=>{})}catch(e){}};
+function home(){save();const tot=Object.keys(D).length,feitas=Object.keys(S.res).length;
+app.innerHTML=`<div class="card"><h2 style="font-size:40px">Boa sorte, Manu!</h2><p class="muted">Três fases, uma por matéria da recuperação. Cada fase começa com um resumo, tem 10 perguntas valendo uma escada de pontos, duas perguntas abertas e explicação quando errar. Você tem 2 ajudas por fase: <b>50/50</b> e <b>Pular</b>.</p>
+<div class="phases">${Object.entries(D).map(([k,m])=>{const r=S.res[k];return`<button class="ph ${r?'done':''}" data-k="${k}"><h3>${m.nome}</h3><small>Prova: ${m.dia}</small><small>${r?`Melhor: ${r.ac}/10 acertos`:'Ainda não jogada'}</small></button>`}).join('')}</div>
+<div class="row">${feitas?'<button id="pl">Ver placar</button>':''}<button id="zr">Zerar tudo</button></div></div>`;
+app.querySelectorAll('.ph').forEach(b=>b.onclick=()=>resumo(b.dataset.k));
+const pl=document.getElementById('pl');if(pl)pl.onclick=placar;
+document.getElementById('zr').onclick=e=>{if(e.target.dataset.c){S={pts:0,res:{}};home()}else{e.target.dataset.c=1;e.target.textContent='Clique de novo para confirmar'}};}
+function resumo(k){const m=D[k];app.innerHTML=`<div class="card sum"><p class="muted">Antes de entrar no palco…</p><h2 style="font-size:36px">Resumo de ${m.nome}</h2><ul>${m.resumo.map(x=>`<li>${x}</li>`).join('')}</ul><div class="row"><button class="go" id="st">Estou pronta, valendo!</button><button id="bk">Voltar</button></div></div>`;
+document.getElementById('st').onclick=()=>{cur={k,i:0,ac:0,pts:0,erros:[],h50:1,hpu:1};pergunta()};document.getElementById('bk').onclick=home;}
+function ladder(){return`<ol class="ladder">${PTS.map((p,i)=>`<li class="${i===cur.i?'now':cur.hist&&cur.hist[i]!==undefined?(cur.hist[i]?'ok':'x'):''}"><span>${i+1}</span><span>${p.toLocaleString('pt-BR')}</span></li>`).join('')}</ol>`}
+function pergunta(){cur.hist=cur.hist||[];const m=D[cur.k],[q,ops,c,ex]=m.qs[cur.i];
+app.innerHTML=`<div class="stage"><div class="card"><p class="muted">${m.nome} · pergunta ${cur.i+1} de 10 · vale ${PTS[cur.i].toLocaleString('pt-BR')} pts</p><div class="q">${q}</div>
+<div class="ops">${ops.map((o,j)=>`<button class="op" data-j="${j}"><b>${LET[j]}</b>${o}</button>`).join('')}</div>
+<div class="helps"><button id="h50" ${cur.h50?'':'disabled'}>50/50</button><button id="hpu" ${cur.hpu?'':'disabled'}>Pular (não perde nada)</button></div><div id="fb"></div></div>${ladder()}</div>`;
+const bs=[...app.querySelectorAll('.op')];
+bs.forEach(b=>b.onclick=()=>{const j=+b.dataset.j,ok=j===c;bs.forEach(x=>x.disabled=true);bs[c].classList.add('right');if(!ok){b.classList.add('wrong');cur.erros.push(q)}else{cur.ac++;cur.pts+=PTS[cur.i]}cur.hist[cur.i]=ok;log('múltipla escolha',q,ops[j],ok);
+document.getElementById('h50').disabled=document.getElementById('hpu').disabled=true;
+document.getElementById('fb').innerHTML=`<div class="fb ${ok?'':'no'}"><b>${ok?'Certa resposta!':'Não foi dessa vez.'}</b> ${ex}</div><div class="row"><button class="go" id="nx">${cur.i<9?'Próxima':'Ir para as perguntas abertas'}</button></div>`;document.getElementById('nx').focus();document.getElementById('nx').onclick=prox;});
+document.getElementById('h50').onclick=()=>{cur.h50=0;let n=0;bs.forEach((b,j)=>{if(j!==c&&n<2){b.classList.add('gone');n++}});document.getElementById('h50').disabled=true};
+document.getElementById('hpu').onclick=()=>{cur.hpu=0;cur.ac++;cur.pts+=PTS[cur.i];cur.hist[cur.i]=true;log('múltipla escolha',q,'(pulou)',true);prox()};}
+function prox(){cur.i++;cur.i<10?pergunta():aberta(0)}
+function aberta(n){const m=D[cur.k],[q,r]=m.abertas[n];
+app.innerHTML=`<div class="card"><p class="muted">${m.nome} · pergunta aberta ${n+1} de 2 · vale 1.000 pts</p><div class="q">${q}</div><textarea id="ta" placeholder="Escreva sua resposta aqui (ou no caderno)"></textarea><div class="row"><button class="go" id="ver">Ver resposta esperada</button></div><div id="fb"></div></div>`;
+document.getElementById('ver').onclick=()=>{document.getElementById('ver').disabled=true;document.getElementById('fb').innerHTML=`<div class="fb"><b>Resposta esperada:</b> ${r}</div><p>Sua resposta ficou parecida?</p><div class="row"><button class="go" data-v="1">Sim, acertei</button><button data-v="0">Não, errei</button></div>`;
+app.querySelectorAll('[data-v]').forEach(b=>b.onclick=()=>{if(b.dataset.v==='1')cur.pts+=1000;else cur.erros.push(q);log('aberta',q,document.getElementById('ta').value,b.dataset.v==='1');n<1?aberta(1):fim()})};}
+function fim(){const m=D[cur.k],old=S.res[cur.k];if(!old||cur.pts>old.pts){S.pts+=cur.pts-(old?old.pts:0);S.res[cur.k]={ac:cur.ac,pts:cur.pts,erros:cur.erros}}save();
+const msg=cur.ac>=8?'Arrasou! Tá pronta para a prova.':cur.ac>=6?'Bom! Revise os erros e jogue de novo.':'Calma: leia o resumo de novo e tente outra vez.';
+app.innerHTML=`<div class="card"><h2 style="font-size:44px">${cur.ac}/10 acertos</h2><p style="font-size:20px">${msg}</p><p class="muted">Pontos nesta rodada: ${cur.pts.toLocaleString('pt-BR')}</p>${cur.erros.length?`<h3>Para revisar</h3><ul>${cur.erros.map(e=>`<li>${e}</li>`).join('')}</ul>`:''}
+${Object.keys(S.res).length===3?'<p class="fb"><b>Prêmio desbloqueado:</b> vergonha na cara, oficialmente adquirida. Agora é só repetir isso na prova!</p>':''}
+<div class="row"><button class="go" id="rj">Jogar de novo</button><button id="hm">Outras fases</button><button id="pl">Placar</button></div></div>`;
+document.getElementById('rj').onclick=()=>resumo(cur.k);document.getElementById('hm').onclick=home;document.getElementById('pl').onclick=placar;}
+function placar(){app.innerHTML=`<div class="card"><h2 style="font-size:36px">Placar da Manu</h2><p class="muted">Para os pais: melhor resultado de cada fase, salvo neste aparelho.</p>
+<div class="bars">${Object.entries(D).map(([k,m])=>{const r=S.res[k];return`<div class="b"><div style="display:flex;justify-content:space-between"><b>${m.nome}</b><span>${r?r.ac+'/10':'não jogada'}</span></div><div class="t"><i style="width:${r?r.ac*10:0}%"></i></div></div>`}).join('')}</div>
+<h3 style="margin-top:20px">Onde ela mais errou</h3><table><thead><tr><th>Matéria</th><th>Perguntas erradas</th></tr></thead><tbody>${Object.entries(D).map(([k,m])=>{const r=S.res[k];return`<tr><td>${m.nome}</td><td>${r?(r.erros.length?r.erros.join('<br>'):'Nenhum erro'):'—'}</td></tr>`}).join('')}</tbody></table>
+<div class="row"><button class="go" id="hm">Voltar</button></div></div>`;document.getElementById('hm').onclick=home;}
+home();
+}
+</script></body></html>
