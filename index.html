@@ -100,7 +100,7 @@ S=S||{pts:0,res:{}};
 const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}document.getElementById('hPts').textContent=S.pts.toLocaleString('pt-BR')+' pts'};
 let cur=null;
 // Cole aqui a URL do Apps Script (termina em /exec). Vazio = não envia.
-const PLANILHA='';
+const PLANILHA='https://script.google.com/macros/s/AKfycbxlkuA7w2R2hLS2N4Usfclsxq9zkZHKl3-KyWa-Pbu3279i5m2Ordh2I-pcsA2B9qOl/exec';
 const log=(tipo,q,resp,ok)=>{if(!PLANILHA)return;try{fetch(PLANILHA,{method:'POST',mode:'no-cors',headers:{'Content-Type':'text/plain'},body:JSON.stringify({materia:D[cur.k].nome,tipo,pergunta:q,resposta:resp,acertou:ok,pontos:cur.pts})}).catch(()=>{})}catch(e){}};
 function home(){save();const tot=Object.keys(D).length,feitas=Object.keys(S.res).length;
 app.innerHTML=`<div class="card"><h2 style="font-size:40px">Boa sorte, Manu!</h2><p class="muted">Três fases, uma por matéria da recuperação. Cada fase começa com um resumo, tem 10 perguntas valendo uma escada de pontos, duas perguntas abertas e explicação quando errar. Você tem 2 ajudas por fase: <b>50/50</b> e <b>Pular</b>.</p>
